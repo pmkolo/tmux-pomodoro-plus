@@ -19,6 +19,11 @@ cancel_pomodoro="@pomodoro_cancel"
 
 pomodoro_status="#($CURRENT_DIR/scripts/pomodoro.sh)"
 pomodoro_status_interpolation_string="\#{pomodoro_status}"
+pomodoro_status_option="@pomodoro_status"
+
+default_interpolate_options="status-right status-left"
+interpolate_options_option="@pomodoro_interpolate_options"
+
 
 # ______________________________________________________________| methods |__ ;
 
@@ -73,10 +78,23 @@ set_keybindings() {
 	done
 }
 
+export_status_option () {
+	set_tmux_option "$pomodoro_status_option" "$pomodoro_status"
+}
+
 do_interpolation() {
 	local string="$1"
 	local interpolated="${string//$pomodoro_status_interpolation_string/$pomodoro_status}"
 	echo "$interpolated"
+}
+
+interpolate_configured_options () {
+	local options
+	options="$(get_tmux_option "$interpolate_options_option" "$default_interpolate_options")"
+
+	for option in $options; do
+		update_tmux_option "$option"
+	done
 }
 
 update_tmux_option() {
@@ -91,8 +109,8 @@ update_tmux_option() {
 main() {
 	load_custom_timings
 	set_keybindings
-	update_tmux_option "status-right"
-	update_tmux_option "status-left"
+	export_status_option
+	interpolate_configured_options
 
 	local lines=$(get_tmux_option "status")
 	if [[ "$lines" =~ ^[0-9]+$ ]] && [ "$lines" -ge 2 ]; then

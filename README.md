@@ -71,6 +71,23 @@ To incorporate into your status bar:
 set -g status-right "#{pomodoro_status}"
 ```
 
+For themes or plugins that compose status content indirectly via tmux user options, tmux-pomodoro-plus also exports a reusable option containing the raw status fragment:
+
+```bash
+set -g @my_theme_status_right '#{E:@pomodoro_status}'
+```
+
+The @pomodoro_status option contains the same shell-backed status content that powers #{pomodoro_status}. Use #{E:@pomodoro_status} when embedding it inside another tmux
+option so the nested content is expanded correctly.
+
+By default, tmux-pomodoro-plus only interpolates #{pomodoro_status} inside status-right and status-left. You can extend that behavior to other options:
+
+```bash
+set -g @pomodoro_interpolate_options 'status-right status-left @my_theme_status_right'
+```
+
+This is useful for theme integration where the final status line is assembled from one or more custom tmux options before being rendered.
+
 ## :wrench: Configuration
 
 > **Note**: On Linux, notifications depend on `notify-send/libnotify-bin`
